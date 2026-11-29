@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>Nacho Combo dmg installer background</title>
+<!-- Source of design/dmg/background.png and background@2x.png (render.mjs). Sizes come from layout.json, colours from
+     design/tokens.json via ../web/tokens.css. ?preview=light|dark adds stand-ins for the Finder icons and labels. -->
+<link rel="stylesheet" href="../web/tokens.css">
+<style>
+@font-face { font-family: "Anton"; src: url("../../Resources/Fonts/Anton-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "IBM Plex Sans"; src: url("../../Resources/Fonts/IBMPlexSans-SemiBold.ttf"); font-weight: 600; }
+@font-face { font-family: "Nacho DMG KR"; src: url("fonts/NachoDmgKR-Bold-subset.otf"); font-weight: 600; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #1F1B17; }
+body { padding: 0; }
+#stage {
+  position: relative; overflow: hidden; width: var(--win-w); height: var(--win-h);
+  /* Flat nacho orange (token accent) with a slow vertical shade. Every pixel stays at relative luminance 0.10-0.30 below the
+     icons, so the Finder label (black in light mode, white in dark mode, not changeable) keeps 3:1 or more in both. */
+  background:
+    radial-gradient(60% 55% at 85% 0%, rgb(255 255 255 / 0.07), transparent 70%),
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--color-accent) 86%, #000) 0%,
+      var(--color-accent) 58%,
+      color-mix(in srgb, var(--color-accent) 90%, #fff) 100%);
+  color: var(--color-on-accent);
+  -webkit-font-smoothing: antialiased;
+}
+.glow { position: absolute; width: 208px; height: 208px; border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 255 255 / 0.17), rgb(255 255 255 / 0) 68%); }
+.chip { position: absolute; fill: rgb(255 255 255 / 0.075); }
+h1, p { margin: 0; position: absolute; left: 0; right: 0; text-align: center; }
+h1 { top: 34px; font: 400 32px/1 "Anton", sans-serif; letter-spacing: 0.02em; text-shadow: 0 2px 0 rgb(31 27 23 / 0.28); }
+p { top: 80px; font: 600 15px/1.3 "IBM Plex Sans", "Nacho DMG KR", sans-serif; }
+#arrow { position: absolute; filter: drop-shadow(0 3px 0 rgb(31 27 23 / 0.35)); }
+#arrow path { fill: var(--color-window); stroke: var(--color-text); stroke-width: 5; stroke-linejoin: round; }
+
+/* preview only: what Finder draws on top (not part of the picture) */
+.stub { position: absolute; width: var(--icon); height: var(--icon); }
+.stub img { width: 100%; height: 100%; }
+.stub .folder { position: absolute; inset: 14px 8px 18px; border-radius: 10px; background: #5AA9F0; box-shadow: inset 0 -10px 0 #3C8BDA; }
+.lbl { position: absolute; width: 160px; text-align: center; font: 500 var(--text)/1.2 -apple-system, "Noto Sans CJK KR", sans-serif; }
+[data-preview="light"] .lbl { color: #000; }
+[data-preview="dark"] .lbl { color: #fff; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="glow" id="glow-app"></div>
+  <div class="glow" id="glow-apps"></div>
+  <svg class="chip" style="left:26px;top:318px" width="84" height="76" viewBox="-42 -38 84 76"><path transform="rotate(-14)" d="M-30 -24 Q0 -34 30 -24 Q36 -22 32 -14 L6 30 Q0 38 -6 30 L-32 -14 Q-36 -22 -30 -24Z"/></svg>
+  <svg class="chip" style="left:548px;top:322px" width="84" height="76" viewBox="-42 -38 84 76"><path transform="rotate(16) scale(.8)" d="M-30 -24 Q0 -34 30 -24 Q36 -22 32 -14 L6 30 Q0 38 -6 30 L-32 -14 Q-36 -22 -30 -24Z"/></svg>
+  <svg class="chip" style="left:556px;top:14px" width="84" height="76" viewBox="-42 -38 84 76"><path transform="rotate(34) scale(.55)" d="M-30 -24 Q0 -34 30 -24 Q36 -22 32 -14 L6 30 Q0 38 -6 30 L-32 -14 Q-36 -22 -30 -24Z"/></svg>
+  <svg class="chip" style="left:22px;top:20px" width="84" height="76" viewBox="-42 -38 84 76"><path transform="rotate(-28) scale(.5)" d="M-30 -24 Q0 -34 30 -24 Q36 -22 32 -14 L6 30 Q0 38 -6 30 L-32 -14 Q-36 -22 -30 -24Z"/></svg>
+  <h1>Drag Nacho Combo to Applications</h1>
+  <p>Applications 폴더로 끌어다 놓으세요</p>
+  <svg id="arrow" width="128" height="72" viewBox="-64 -36 128 72"><path d="M-54 -12 L6 -12 L6 -30 L54 0 L6 30 L6 12 L-54 12 Z"/></svg>
+</div>
+<script>
+(async () => {
+  const L = await (await fetch('layout.json')).json();
+  const q = new URLSearchParams(location.search);
+  const st = document.getElementById('stage').style;
+  st.setProperty('--win-w', L.window.width + 'px');
+  st.setProperty('--win-h', L.window.height + 'px');
+  const place = (el, cx, cy, w, h) => { el.style.left = (cx - w / 2) + 'px'; el.style.top = (cy - h / 2) + 'px'; };
+  const a = L.icons.app, b = L.icons.applications;
+  place(document.getElementById('glow-app'), a.x, a.y, 208, 208);
+  place(document.getElementById('glow-apps'), b.x, b.y, 208, 208);
+  place(document.getElementById('arrow'), (a.x + b.x) / 2, (a.y + b.y) / 2, 128, 72);
+  const preview = q.get('preview');
+  if (preview) {
+    document.body.dataset.preview = preview;
+    document.getElementById('stage').style.setProperty('--icon', L.iconSize + 'px');
+    document.getElementById('stage').style.setProperty('--text', L.textSize + 'px');
+    const stage = document.getElementById('stage');
+    for (const [it, kind] of [[a, 'app'], [b, 'folder']]) {
+      const s = document.createElement('div'); s.className = 'stub';
+      s.innerHTML = kind === 'app' ? '<img src="../../Resources/AppIcon.png">' : '<div class="folder"></div>';
+      place(s, it.x, it.y, L.iconSize, L.iconSize); stage.appendChild(s);
+      const l = document.createElement('div'); l.className = 'lbl'; l.textContent = it.name.replace(/\.app$/, '');
+      l.style.left = (it.x - 80) + 'px'; l.style.top = (it.y + L.iconSize / 2 + 6) + 'px'; stage.appendChild(l);
+    }
+    if (q.get('guides')) {
+      const z = L.labelZone;
+      for (const it of [a, b]) {
+        const g = document.createElement('div');
+        g.style.cssText = `position:absolute;outline:1px dashed #0f0;left:${it.x - z.halfWidth}px;top:${z.top}px;width:${z.halfWidth * 2}px;height:${z.bottom - z.top}px`;
+        stage.appendChild(g);
+      }
+    }
+  }
+  await document.fonts.ready;
+  document.body.dataset.ready = '1';
+})();
+</script>
+</body>
+</html>

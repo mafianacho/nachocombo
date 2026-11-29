@@ -628,6 +628,8 @@ without them the system font is used.
 ## Install (release)
 - Download `NachoCombo-<version>-macos.zip` or `.dmg` and `SHA256SUMS.txt` from [Releases](../../releases). Universal
   binary (Apple Silicon + Intel), macOS 12 or later.
+- Install: open the `.dmg` and drag Nacho Combo onto the Applications shortcut in its window (from the `.zip`, move the
+  app to Applications yourself).
 - Verify: `shasum -a 256 -c SHA256SUMS.txt`
 - **Signing limits: the app is ad-hoc signed, without an Apple Developer ID signature or notarization.** Gatekeeper blocks
   the first launch. Right-click the app → Open → Open, or allow it in System Settings ▸ Privacy & Security. Updating or

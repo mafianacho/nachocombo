@@ -11,6 +11,7 @@ then ported from the same tokens and the same structure.
 - `web/` — static mockup, no dependencies or network: `index.html` lists the scenes; `?scene=<id>&theme=dark`,
   `&pair=1` (light and dark side by side), `&still=0` (with animation). The character art is loaded from
   `Resources/Nacho` (© Mafianacho, all rights reserved; not open source).
+- `dmg/` — the installer window of the dmg (background picture, layout contract, how to redraw it): see `dmg/README.md`.
 - `scripts/capture-design.mjs` — headless Chromium capture of every scene at 1x and 2x, light, dark and pair:
   `PLAYWRIGHT_CORE=<path to playwright-core> node scripts/capture-design.mjs [out dir]`. It fails on console errors or
   missing files. Captures are not committed (`build/design-captures`).
