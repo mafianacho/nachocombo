@@ -98,6 +98,7 @@ extension NachoPetModule: PetSelectionSending, PetSelectionSettingsHost {
     }
 
     private func showSelectionBar(ask: Bool) {
+        if fullScreenHidden { return }  // not over a playing full-screen video
         let view = PetSelectionBarView(mode: ask ? .ask : .buttons(compact: false), buttons: settings.selectionBar.visibleButtons,
                                        question: selection.question)
         view.onAction = { [weak self] a in
