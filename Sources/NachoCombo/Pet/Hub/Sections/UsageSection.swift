@@ -55,7 +55,8 @@ final class UsageSection: HubSectionBase {
 
     /// 크레딧 팩 판매 여부를 읽고(로그인 없이 읽는 설정) 바뀌었으면 다시 그린다. 못 읽으면 보이는 쪽으로 둔다.
     private func loadConfig(for usage: PetUsage) {
-        guard let client = ctx.client else { return }
+        // 구매 주소가 없으면 버튼이 없으니 설정을 읽을 까닭도 없다.
+        guard ctx.creditsURL != nil, let client = ctx.client else { return }
         let endpoint = client.endpoint
         client.send({ _ in HubAccountAPI.clientConfig(endpoint) }) { [weak self] result in
             guard let self = self, case let .success(resp) = result, let c = PetClientConfig.decode(resp.body) else { return }
