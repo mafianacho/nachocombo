@@ -37,6 +37,8 @@ public struct PetSettings: Codable, Equatable {
     public var serverMode: PetServerMode = .production
     public var customServerURL: String = ""
     public var customIssuerURL: String = ""
+    /// Credit purchase page for dev / custom servers (production uses `productionCreditsURL`). Empty = no button.
+    public var customCreditsURL: String = ""
     /// Where the user dragged the pet (bottom-left corner of its window, screen coordinates). nil = bottom right.
     public var petPosition: PetPosition?
     /// The chat bubble's size after the user dragged its edges. nil = the design's default (360 × 520).
@@ -50,6 +52,7 @@ public struct PetSettings: Codable, Equatable {
     public var speakVoiceReplies: Bool = true
 
     public static let productionServerURL = "https://nacho.nachotown.com"
+    public static let productionCreditsURL = "https://nachotown.com/credits"
     public static let productionIssuerURL = "https://auth.mafianacho.com/realms/mafianacho"
     public static let localServerURL = "http://127.0.0.1:8787"
     public static let localIssuerURL = "http://localhost:18180/realms/nachotown"
@@ -59,7 +62,7 @@ public struct PetSettings: Codable, Equatable {
     public init() {}
 
     private enum CodingKeys: String, CodingKey {
-        case serverMode, customServerURL, customIssuerURL, petPosition, chatSize, allowComboControl, selectionBar
+        case serverMode, customServerURL, customIssuerURL, customCreditsURL, petPosition, chatSize, allowComboControl, selectionBar
         case speakVoiceReplies
     }
 
@@ -69,6 +72,7 @@ public struct PetSettings: Codable, Equatable {
         serverMode = (try? c.decodeIfPresent(PetServerMode.self, forKey: .serverMode)) ?? .production
         customServerURL = (try? c.decodeIfPresent(String.self, forKey: .customServerURL)) ?? ""
         customIssuerURL = (try? c.decodeIfPresent(String.self, forKey: .customIssuerURL)) ?? ""
+        customCreditsURL = (try? c.decodeIfPresent(String.self, forKey: .customCreditsURL)) ?? ""
         petPosition = try? c.decodeIfPresent(PetPosition.self, forKey: .petPosition)
         chatSize = try? c.decodeIfPresent(PetChatSize.self, forKey: .chatSize)
         allowComboControl = (try? c.decodeIfPresent(Bool.self, forKey: .allowComboControl)) ?? true
@@ -259,6 +263,7 @@ public final class PetSettingsStore: PetSettingsStoring {
             out.customServerURL = ""
             out.customIssuerURL = ""
         }
+        if CreditsPurchase.url(settings: out) == nil { out.customCreditsURL = "" }
         if let p = out.petPosition, !(p.x.isFinite && p.y.isFinite) || abs(p.x) > 100_000 || abs(p.y) > 100_000 {
             out.petPosition = nil
         }

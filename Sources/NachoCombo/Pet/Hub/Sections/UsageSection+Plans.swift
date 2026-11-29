@@ -1,7 +1,7 @@
 import AppKit
 import NachoComboCore
 
-/// 요금제 보기(읽기만): `GET /api/v1/plans`. 구매·변경은 보스 결정 대기라 단추도 요청도 없다. 안내 문구만 둔다.
+/// 요금제 보기(읽기만): `GET /api/v1/plans`. 구매·변경 요청은 없다. 충전은 「나초타운에서 충전하기」가 주소만 연다(NACHO-1952).
 extension UsageSection {
     func showPlans() {
         state.show(.loading)
@@ -25,8 +25,9 @@ extension UsageSection {
             stack.addArrangedSubview(row)
             HubKit.fill(stack, [row])
         }
-        let notice = HubKit.label(HubUsageAPI.purchaseNotice, font: PetTheme.caption, color: PetTheme.secondary)
-        stack.addArrangedSubview(notice)
+        if let url = ctx.creditsURL, CreditsPurchase.packsEnabled(config) {
+            stack.addArrangedSubview(HubKit.secondaryButton(CreditsPurchase.buttonTitle, symbol: "creditcard") { [weak self] in self?.ctx.openURL(url) })
+        }
         place(subScreen(title: "요금제", body: parts.scroll))
     }
 }

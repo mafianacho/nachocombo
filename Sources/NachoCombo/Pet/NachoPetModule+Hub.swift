@@ -28,7 +28,8 @@ extension NachoPetModule {
                        signIn: { [weak self] in self?.openChat(); self?.signIn() },
                        checksOnboarding: true,
                        onboardingFinished: { [weak self] in self?.session.onboardingFinished() },
-                       signOut: { [weak self] in self?.signOut() })
+                       signOut: { [weak self] in self?.signOut() },
+                       creditsURL: { [weak self] in self.flatMap { CreditsPurchase.url(settings: $0.settings) } })
     }
 
     /// 「나초 앱 열기…」. 이미 열려 있으면 앞으로 가져온다.

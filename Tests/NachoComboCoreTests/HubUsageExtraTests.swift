@@ -46,9 +46,10 @@ final class HubUsageExtraTests: XCTestCase {
         XCTAssertEqual(try HubUsageAPI.decodePlans(resp(200, "{\"plans\":[]}")).get().plans, [])
     }
 
-    /// 구매(H3)는 보스 결정 대기: 사용량 쪽 소스에 결제 호출 경로가 없어야 한다.
+    /// 앱은 결제를 하지 않는다(NACHO-1952): 사용량·충전 쪽 소스에 결제 호출 경로가 없고, 충전 버튼은 주소만 연다.
     func testNoPurchaseCallsInUsageSources() throws {
         let files = ["Sources/NachoComboCore/Pet/Hub/Usage/HubUsageExtra.swift",
+                     "Sources/NachoComboCore/Pet/Hub/Usage/CreditsPurchase.swift",
                      "Sources/NachoCombo/Pet/Hub/Sections/UsageSection.swift",
                      "Sources/NachoCombo/Pet/Hub/Sections/UsageSection+Ledger.swift",
                      "Sources/NachoCombo/Pet/Hub/Sections/UsageSection+Plans.swift"]
@@ -59,7 +60,7 @@ final class HubUsageExtraTests: XCTestCase {
             for bad in forbidden { XCTAssertFalse(src.contains(bad), "\(f)에 \(bad)") }
             for m in ["\"POST\"", "HubAPI.post(", "HubAPI.put(", "HubAPI.patch(", "HubAPI.delete("] { XCTAssertFalse(src.contains(m), "\(f)에 쓰기 요청 \(m)") }
         }
-        XCTAssertEqual(HubUsageAPI.purchaseNotice, "구매는 휴대폰의 나초 앱에서 할 수 있어요")
+        XCTAssertEqual(CreditsPurchase.buttonTitle, "나초타운에서 충전하기")
     }
 }
 

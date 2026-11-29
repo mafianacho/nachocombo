@@ -24,6 +24,7 @@ extension UsageSection {
     }
 
     func place(_ screen: NSView) {
+        usageScreenShown = false
         let host = state.contentHost
         for v in host.subviews { v.removeFromSuperview() }
         HubKit.pin(screen, in: host)

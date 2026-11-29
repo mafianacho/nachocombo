@@ -33,6 +33,7 @@ final class NachoPetModule: NSObject, FeatureModule, PetCommandExecuting {
     private let login = PetWebLogin()
     private(set) var session: PetSession!
     private(set) var state = PetSessionState()
+    private var activeObserver: NSObjectProtocol?
     private(set) var petWindow: PetWindow?
     private(set) var chatWindow: PetChatWindow?
     private var faceTimer: Timer?
@@ -96,12 +97,19 @@ final class NachoPetModule: NSObject, FeatureModule, PetCommandExecuting {
         RunLoop.main.add(t, forMode: .common)
         faceTimer = t
         refreshSelectionWatcher()
+        // 브라우저에서 충전하고 돌아오면 잔액을 다시 읽는다(NACHO-1952; 세션이 5초 안의 재조회를 막는다).
+        if activeObserver == nil {
+            activeObserver = NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil,
+                                                                    queue: .main) { [weak self] _ in self?.session.refreshUsageOnActivate() }
+        }
         PetServerArt.shared.start(endpoint: { [weak self] in self?.settings.endpoint },
                                   onChange: { [weak self] in self?.petWindow?.characterView.artChanged() })
         return .running
     }
 
     func stop() {
+        if let o = activeObserver { NotificationCenter.default.removeObserver(o) }
+        activeObserver = nil
         PetServerArt.shared.stop()
         faceTimer?.invalidate()
         faceTimer = nil
@@ -328,6 +336,12 @@ final class NachoPetModule: NSObject, FeatureModule, PetCommandExecuting {
     // MARK: server features (record, memory, cards)
 
     func loadOlderHistory() { session.loadOlderHistory() }
+
+    /// 「나초타운에서 충전하기」: 기본 브라우저로 구매 페이지 주소만 연다(결제 호출·토큰 전달 없음, NACHO-1952).
+    func openCreditsPage() {
+        guard let url = CreditsPurchase.url(settings: settings) else { return }
+        NSWorkspace.shared.open(url)
+    }
 
     // Several rooms in the window (NACHO-276)
     func returnToDefaultRoom() { session.returnToDefaultRoom() }

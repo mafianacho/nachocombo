@@ -669,6 +669,7 @@ final class PetChatWindow: NSPanel, NSTextFieldDelegate {
         case "cardrow": if let id = q["id"], let n = q["n"].flatMap(Int.init) { module?.cardRow(id, number: n) }
         case "cardconfirm": if let id = q["id"] { module?.cardConfirm(id) }
         case "cardretry": if let id = q["id"] { module?.cardRetry(id) }
+        case "credits": module?.openCreditsPage()
         case "micsettings": module?.openMicrophoneSettings()
         case "redactnext": if let a = redactAsk { redactAsk = (a.room, a.seq, 2); render() }
         case "redactcancel": redactAsk = nil; render()

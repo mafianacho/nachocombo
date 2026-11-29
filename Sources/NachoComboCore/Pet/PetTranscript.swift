@@ -339,8 +339,15 @@ public enum PetTranscript {
             out.append(.card(p))
         }
         if let n = chat.lastNotification { out.append(.line(PetChatLine(kind: .notification, symbol: "bell", parts: [PetTextPart(n)]))) }
-        if let u = chat.usage, u.exhausted || u.lowBalance || u.blockReason != nil {
-            out.append(.line(PetChatLine(kind: .usage, symbol: "creditcard", parts: [PetTextPart(u.summary)])))
+        if let at = st.rechargedAt, now.timeIntervalSince(at) < CreditsPurchase.rechargedNoticeSeconds,
+           let u = chat.usage, !CreditsPurchase.isShort(u) {
+            out.append(.line(PetChatLine(kind: .usage, symbol: "checkmark.circle", parts: [PetTextPart(CreditsPurchase.rechargedText, style: .ok)])))
+        } else if let u = chat.usage, u.exhausted || u.lowBalance || u.blockReason != nil {
+            var parts = [PetTextPart(u.summary)]
+            if st.creditsURL != nil, CreditsPurchase.showsButton(usage: u, config: st.config) {
+                parts += [PetTextPart(" · ", style: .secondary), PetTextPart(CreditsPurchase.buttonTitle, link: PetLinks.url("credits"))]
+            }
+            out.append(.line(PetChatLine(kind: .usage, symbol: "creditcard", parts: parts)))
         }
         if let q = st.queuedText {
             let shown = q.isEmpty ? "첨부 파일 \(st.pending.count)개" : q
