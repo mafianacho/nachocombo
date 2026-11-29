@@ -14,6 +14,8 @@ protocol SettingsHost: GadgetHost {
     func openLoginItemsSettings()
     func revealSettingsFile()
     func resetAllSettings()
+    /// The first-run tour again (General ▸ 둘러보기…).
+    func showOnboardingAgain()
     func quitApp()
     /// The body of the MCP page (Settings ▸ MCP): the server, keys, tool groups and per-gadget exposure.
     func settingsMCPView() -> NSView?
@@ -88,7 +90,7 @@ final class GeneralPage: NSView {
         stack.addArrangedSubview(updates)
         stack.setCustomSpacing(18, after: updates)
         stack.addArrangedSubview(UI.sectionTitle("Settings"))
-        let data = GadgetDetailView.card([fileRow(), resetRow()])
+        let data = GadgetDetailView.card([tourRow(), fileRow(), resetRow()])
         stack.addArrangedSubview(data)
         stack.setCustomSpacing(18, after: data)
         stack.addArrangedSubview(aboutRow())
@@ -280,6 +282,14 @@ final class GeneralPage: NSView {
             revert?.title = previous.map { "Revert to \($0)…" } ?? "Revert…"
         }
         return row([titled("Previous Version", note), UI.spacer(), revert])
+    }
+
+    private func tourRow() -> NSView {
+        let note = UI.wrapLabel("Nacho Combo가 무엇이고 어디서 무엇을 켜는지 처음부터 다시 보여 줘요.", width: cardInner - 120,
+                                style: .subheadline, color: UI.secondaryText)
+        let tour = UI.pushButton("둘러보기…", small: true) { [weak self] in self?.host?.showOnboardingAgain() }
+        tour.setAccessibilityIdentifier("general-tour")
+        return row([titled("둘러보기", note), UI.spacer(), tour])
     }
 
     private func fileRow() -> NSView {

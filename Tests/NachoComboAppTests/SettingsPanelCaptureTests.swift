@@ -146,6 +146,7 @@ final class SettingsPanelCaptureTests: XCTestCase {
         }
         func permissionsAttentionCount() -> Int { 1 }
         func orderCombo(_ id: String) { combosOrdered.append(id) }
+        func showOnboardingAgain() {}
         func allowFromCombo(_ id: ModuleID) {}
         func saveCombo(_ combo: SavedCombo) -> Bool { true }
         func deleteCombo(_ id: String) {}

@@ -258,7 +258,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, PanelHost, SettingsHos
         updater.startSchedule()
         if let notice = updater.takeLaunchNotice() {
             // After an ad-hoc signed update macOS may have dropped Accessibility / Screen Recording: say so once.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in self?.showUpdateNotice(notice) }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
+                // NACHO-1948: not on top of the first-run tour; it comes after the tour closes.
+                let show = { self?.showUpdateNotice(notice) }
+                if !OnboardingPresenter.shared.deferIfShowing({ show() }) { show() }
+            }
         }
         notePermissionGrants()
         startPermissionWatchIfNeeded()
@@ -274,9 +278,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, PanelHost, SettingsHos
             if let first = gadgetsNeedingUser().first { showSettings(first, entry: .whenNeeded(first, needsPermission: needsPermission(first))) }
         case .never: break
         }
+        // NACHO-1948: the first-run tour (a fresh install, or one the user quit halfway) opens over the widget window.
+        OnboardingPresenter.shared.anchor = { [weak self] in self?.bentoWindow.window }
+        OnboardingPresenter.shared.onFinish = { [weak self] _ in
+            guard let window = self?.bentoWindow.window, window.isVisible else { return }
+            window.makeKeyAndOrderFront(nil)
+        }
+        if OnboardingPresenter.shared.showIfFirstRun(freshInstall: firstLaunch), !firstLaunch {
+            bentoWindow.settingsPanel?.combos.welcome = true   // quit halfway: the combo page is still the welcome state
+        }
         // NACHO-300: after an update, the bundled "What's new" window once (nothing to show: no window).
+        // NACHO-1948: never on top of the tour; it waits until the tour closes.
         DispatchQueue.main.asyncAfter(deadline: .now() + 4) { [firstLaunch] in
-            WhatsNewPresenter.shared.showIfUpdated(freshInstall: firstLaunch)
+            let show = { WhatsNewPresenter.shared.showIfUpdated(freshInstall: firstLaunch) }
+            if !OnboardingPresenter.shared.deferIfShowing(show) { show() }
         }
     }
 
@@ -771,6 +786,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, PanelHost, SettingsHos
             whatsNew.target = self
             menu.addItem(whatsNew)
         }
+        let tour = NSMenuItem(title: "둘러보기…", action: #selector(menuTour), keyEquivalent: "")
+        tour.target = self
+        menu.addItem(tour)
         let settings = NSMenuItem(title: "Settings…", action: #selector(menuSettings), keyEquivalent: ",")
         settings.target = self
         menu.addItem(settings)
@@ -1315,6 +1333,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, PanelHost, SettingsHos
         NSWorkspace.shared.activateFileViewerSelecting([store.url])
     }
 
+    /// NACHO-1948: General ▸ 둘러보기… and the menu: the tour again from the first page; what was seen stays as it was.
+    func showOnboardingAgain() { OnboardingPresenter.shared.showAgain() }
+
     func resetAllSettings() {
         manager.resetAll()
         settingsVisits.removeAll()
@@ -1644,6 +1665,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, PanelHost, SettingsHos
     @objc private func menuSettings() { showSettings() }
     @objc private func menuBoard() { bentoWindow.show() }
     @objc private func menuWhatsNew() { WhatsNewPresenter.shared.showAgain() }
+    @objc private func menuTour() { showOnboardingAgain() }
     @objc private func menuOrderCombo(_ sender: NSMenuItem) {
         guard let id = sender.representedObject as? String else { return }
         orderCombo(id)
@@ -1686,6 +1708,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, PanelHost, SettingsHos
     private func handle(command: String) {
         let parts = command.split(separator: " ").map(String.init)
         switch parts.first {
+        case "onboarding":
+            // `onboarding [step 1-5]`: opens the first-run tour (saved state untouched); `onboarding close` closes it.
+            if parts.count == 2, parts[1] == "close" { OnboardingPresenter.shared.closeForDebug(); break }
+            OnboardingPresenter.shared.closeForDebug()
+            OnboardingPresenter.shared.showAgain(startAt: (parts.count == 2 ? Int(parts[1]) : nil).map { $0 - 1 } ?? 0)
         case "set" where parts.count == 3:
             if let id = ModuleID(rawValue: parts[1]) { manager.setEnabled(id, parts[2] == "on") }
         case "collapse" where parts.count == 2:
