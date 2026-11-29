@@ -39,6 +39,8 @@ final class NachoPetModule: NSObject, FeatureModule, PetCommandExecuting {
     private var nameTag: PetNameTag?
     private var gateObservers: [(NotificationCenter, NSObjectProtocol)] = []
     private var displaysAsleep = false
+    /// Hiding while a full-screen video plays (NachoPetModule+FullScreenHide.swift).
+    let fullScreenHide = PetFullScreenHideState()
     let dictation = PetDictationController()
     let serverRecorder = PetServerRecorder()
     /// Settable from the voice extension (hold-to-talk drives the same listening state as the mic button).
@@ -110,6 +112,7 @@ final class NachoPetModule: NSObject, FeatureModule, PetCommandExecuting {
         selectionTrustTimer = nil
         selection.dismiss()
         selectionBar.hide()
+        stopFullScreenHide()
         for (center, o) in gateObservers { center.removeObserver(o) }
         gateObservers = []
         nameTag?.orderOut(nil)
@@ -222,8 +225,12 @@ final class NachoPetModule: NSObject, FeatureModule, PetCommandExecuting {
         if chatWindow == nil { chatWindow = PetChatWindow(module: self) }
         chatWindow?.position(near: petWindow)
         chatWindow?.render()
-        chatWindow?.makeKeyAndOrderFront(nil)
-        if focusInput { chatWindow?.focusInput() }
+        if fullScreenHidden {
+            fullScreenHide.restoreChat = true  // shown again with the pet
+        } else {
+            chatWindow?.makeKeyAndOrderFront(nil)
+            if focusInput { chatWindow?.focusInput() }
+        }
         nameTag?.orderOut(nil)
         session.touch()
         session.open()
@@ -485,13 +492,15 @@ final class NachoPetModule: NSObject, FeatureModule, PetCommandExecuting {
     // MARK: name tag and when the pet may move
 
     func showNameTag(_ kind: PetNameTag.Kind?) {
-        guard let kind = kind, let pet = petWindow, chatWindow?.isVisible != true || kind == .drop else { nameTag?.orderOut(nil); return }
+        guard let kind = kind, let pet = petWindow, !fullScreenHidden, chatWindow?.isVisible != true || kind == .drop else { nameTag?.orderOut(nil); return }
         if nameTag == nil { nameTag = PetNameTag() }
         switch kind {
         case .hover: nameTag?.show(title: "나초", detail: "\(face.koreanLabel) · 클릭: 대화", above: pet)
         case .drop: nameTag?.show(title: "나초에게 주기", detail: "놓으면 첨부돼요", above: pet)
         }
     }
+
+    func hideNameTag() { nameTag?.orderOut(nil) }
 
     /// Frames stop while the pet is covered or off screen, the displays sleep, or a full-screen app is in front.
     private func observeGate() {
@@ -510,13 +519,15 @@ final class NachoPetModule: NSObject, FeatureModule, PetCommandExecuting {
         updateGate()
     }
 
-    private func updateGate() {
+    func updateGate() {
         guard let pet = petWindow else { return }
         var g = pet.characterView.gate
         g.windowVisible = pet.isVisible && pet.occlusionState.contains(.visible)
         g.displaysAsleep = displaysAsleep
-        g.fullScreenAppInFront = NachoPetModule.fullScreenAppInFront(on: pet.screen)
+        let fullScreen = NachoPetModule.fullScreenAppInFront(on: pet.screen ?? fullScreenHide.lastScreen)
+        g.fullScreenAppInFront = fullScreen
         pet.characterView.gate = g
+        fullScreenChanged(fullScreen)
     }
 
     /// The front app (not this one) has a window covering the whole screen the pet is on. Window bounds need no
