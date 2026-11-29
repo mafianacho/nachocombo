@@ -5,6 +5,10 @@ import NachoComboCore
 struct HubContext {
     /// 로그인이 되어 있고 서버 주소가 있을 때만 있다.
     var client: HubClient?
+    /// 크레딧 구매 페이지 주소(NACHO-1952). nil이면 충전 버튼이 없다.
+    var creditsURL: URL? = nil
+    /// 기본 브라우저로 주소를 연다. 결제 호출 없이 주소만 연다.
+    var openURL: (URL) -> Void = { NSWorkspace.shared.open($0) }
     /// 아래쪽 토스트(오류면 isError).
     var toast: (String, Bool) -> Void
     /// 되돌릴 수 없는 동작: 단계마다 확인창을 한 번씩 거친 뒤에만 `onConfirmed`가 불린다.

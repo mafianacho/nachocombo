@@ -1,7 +1,7 @@
 import Foundation
 
 // 사용량 섹션 확장(NACHO-264 U9: H2 사용 내역, 요금제 보기). U0의 사용량 읽기 화면 위에 붙는다.
-// 요금제 구매·크레딧 팩 결제(H3)는 보스 결정 대기라 여기에 결제 호출이 없다(시험이 소스 문자열을 확인한다).
+// 앱은 결제를 하지 않는다: 결제 호출이 없고, 충전은 나초타운 구매 페이지 주소만 연다(CreditsPurchase, NACHO-1952; 시험이 소스 문자열을 확인한다).
 
 public struct HubLedgerRow: Equatable {
     public var id: String
@@ -102,7 +102,4 @@ public enum HubUsageAPI {
             return HubPlans(plans: plans, currentPlanID: current, subscriptionText: sub)
         }
     }
-
-    /// 구매 안내 문구(결제 단추는 없다).
-    public static let purchaseNotice = "구매는 휴대폰의 나초 앱에서 할 수 있어요"
 }

@@ -341,7 +341,7 @@ public struct PetMemoryNote: Equatable {
     }
 }
 
-/// Usage in credits (`usage` event and `GET /api/v1/me/usage`). Read only: buying is on the phone app.
+/// Usage in credits (`usage` event and `GET /api/v1/me/usage`). Read only: the app only opens the purchase page (NACHO-1952).
 public struct PetUsage: Equatable {
     public var remaining: Int
     public var availableToStart: Int?
@@ -388,6 +388,8 @@ public struct PetClientConfig: Equatable {
     public var mediaMaxBytes: Int
     public var serviceState: String
     public var serviceMessage: String?
+    /// `credit_packs_enabled`: false hides the "충전하기" button. nil = field missing (older server) → shown.
+    public var creditPacksEnabled: Bool?
 
     public static let fallback = PetClientConfig(dictationEnabled: false, dictationMaxSec: 60, dictationMaxBytes: 2_000_000,
                                                  mediaMaxBytes: PetMedia.maxUploadBytes, serviceState: "ok", serviceMessage: nil)
@@ -399,7 +401,8 @@ public struct PetClientConfig: Equatable {
         return PetClientConfig(dictationEnabled: d.bool("enabled") ?? false, dictationMaxSec: max(1, d.int("max_sec") ?? 60),
                                dictationMaxBytes: max(1, d.int("max_bytes") ?? 2_000_000),
                                mediaMaxBytes: max(1, o.int("media_max_bytes") ?? PetMedia.maxUploadBytes),
-                               serviceState: status.str("state") ?? "ok", serviceMessage: status.str("message"))
+                               serviceState: status.str("state") ?? "ok", serviceMessage: status.str("message"),
+                               creditPacksEnabled: o.bool("credit_packs_enabled"))
     }
 
     public var serviceNotice: String? {

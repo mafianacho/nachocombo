@@ -13,6 +13,10 @@ struct HubEnvironment {
     var onboardingFinished: () -> Void = {}
     /// 온보딩 화면의 「로그아웃」.
     var signOut: () -> Void = {}
+    /// 크레딧 구매 페이지 주소(NACHO-1952). nil이면 충전 버튼을 보이지 않는다.
+    var creditsURL: () -> URL? = { nil }
+    /// 기본 브라우저로 주소를 연다(앱은 주소만 연다). 시험은 바꿔 끼운다.
+    var openURL: (URL) -> Void = { NSWorkspace.shared.open($0) }
 }
 
 /// 사이드바 한 줄.
@@ -283,7 +287,7 @@ final class PetHubWindow: NSWindow {
     }
 
     private func makeContext() -> HubContext {
-        HubContext(client: env.client(),
+        HubContext(client: env.client(), creditsURL: env.creditsURL(), openURL: env.openURL,
                    toast: { [weak self] text, isError in
                        DispatchQueue.main.async { if let host = self?.toastHost { HubToastView.show(in: host, text: text, isError: isError) } }
                    },

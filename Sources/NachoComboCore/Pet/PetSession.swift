@@ -40,6 +40,10 @@ public struct PetSessionState: Equatable {
     public var returnedText: String?
     /// 가입이 덜 끝났거나 약관 갱신 동의가 남았다: 대화 소켓·커넥터를 열지 않는다(`HubOnboardingGate`, NACHO-277).
     public var onboardingPending = false
+    /// 크레딧 구매 페이지(`CreditsPurchase.url`). nil이면 충전 버튼을 보이지 않는다(NACHO-1952).
+    public var creditsURL: URL?
+    /// 사용량을 다시 읽었더니 부족 → 충분으로 바뀐 때. 채팅에 잠시 "충전됐어요"를 보인다.
+    public var rechargedAt: Date?
     public init() {}
 }
 
@@ -73,6 +77,7 @@ public final class PetSession {
     /// Counts record loads: only the newest one may clear `loadingHistory` (an older room's answer comes late).
     private var historyLoadToken = 0
     private var loadingRoom: String?
+    private var lastActivateRefresh: Date?
 
     public init(settings: PetSettings, http: PetHTTPClient, secrets: PetSecretStore, browser: PetAuthBrowser?,
                 makeTransport: @escaping () -> WebSocketTransport, executor: PetCommandExecuting?,
@@ -86,6 +91,7 @@ public final class PetSession {
         self.random = random
         self.now = now
         auth = PetAuth(config: settings.oidc, scope: settings.accountScope, http: http, secrets: secrets, random: random, now: now)
+        state.creditsURL = CreditsPurchase.url(settings: settings)
         restoreAuthPhase()
         state.lastInteraction = now()
     }
@@ -172,11 +178,13 @@ public final class PetSession {
         queue.async {
             let scopeChanged = new.accountScope != self.settings.accountScope
             self.settings = new
+            self.state.creditsURL = CreditsPurchase.url(settings: new)
             if scopeChanged {
                 self.dropClients(keepChat: false)
                 self.auth = PetAuth(config: new.oidc, scope: new.accountScope, http: self.http, secrets: self.secrets,
                                     random: self.random, now: self.now)
                 self.state = PetSessionState()
+                self.state.creditsURL = CreditsPurchase.url(settings: new)
                 self.restoreAuthPhase()
                 if self.opened, self.state.auth == .signedIn { self.connectChat() }
             } else if !new.allowComboControl {
@@ -933,12 +941,28 @@ extension PetSession {
                 calls?.usage { r in
                     self.queue.async {
                         guard case let .success(u) = r else { return }
-                        self.chat?.update { $0.usage = u }
+                        let recharged = CreditsPurchase.recharged(before: self.state.chat.usage, after: u)
+                        if recharged { self.state.rechargedAt = self.now() }
+                        else if CreditsPurchase.isShort(u) { self.state.rechargedAt = nil }
+                        // The "크레딧이 모자라요" notice is lifted once credits are back.
+                        self.chat?.update { $0.usage = u; if recharged { $0.notice = nil } }
                         self.state.chat.usage = u
+                        if recharged { self.state.chat.notice = nil }
                         self.publish()
                     }
                 }
             }
+        }
+    }
+
+    /// 브라우저에서 앱으로 돌아왔다(NSApplication.didBecomeActive): 충전했을 수 있으니 사용량을 다시 읽는다. 5초 안에는 다시 읽지 않는다.
+    public func refreshUsageOnActivate() {
+        queue.async {
+            let t = self.now()
+            guard self.state.auth == .signedIn, CreditsPurchase.mayRefresh(last: self.lastActivateRefresh, now: t) else { return }
+            self.lastActivateRefresh = t
+            if self.state.config == nil { self.loadClientConfig() }
+            self.refreshUsage()
         }
     }
 

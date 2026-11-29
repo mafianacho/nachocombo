@@ -84,7 +84,7 @@ final class CreditsPurchaseTests: XCTestCase {
 
     func testTranscriptShowsChargeLinkAndRechargedNotice() {
         var st = PetSessionState()
-        st.settingsCreditsURL = CreditsPurchase.url(settings: PetSettings())
+        st.creditsURL = CreditsPurchase.url(settings: PetSettings())
         st.chat.usage = usage(exhausted: true)
         func lineTexts(_ st: PetSessionState, now: Date = Date()) -> [(text: String, links: [URL])] {
             PetTranscript.items(st, undoSecondsLeft: { _ in nil }, now: now).compactMap { item in

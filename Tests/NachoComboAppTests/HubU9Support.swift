@@ -21,11 +21,16 @@ final class HubFakeHTTP: PetHTTPClient {
 }
 
 enum HubU9 {
-    static func window(_ section: HubSectionID, http: HubFakeHTTP, tokens: HubTokenProvider? = nil) -> PetHubWindow {
+    static let creditsURL = URL(string: "https://nachotown.com/credits?from=nachocombo")!
+
+    static func window(_ section: HubSectionID, http: HubFakeHTTP, tokens: HubTokenProvider? = nil,
+                       creditsURL: URL? = HubU9.creditsURL, openURL: @escaping (URL) -> Void = { _ in }) -> PetHubWindow {
         _ = NSApplication.shared
         let endpoint = ServerEndpoint(base: URL(string: "https://nacho.example.com")!)
         let provider: HubTokenProvider = tokens ?? { _, done in done("fake-token") }
-        let env = HubEnvironment(isSignedIn: { true }, client: { HubClient(endpoint: endpoint, http: http, tokens: provider) }, signIn: {})
+        var env = HubEnvironment(isSignedIn: { true }, client: { HubClient(endpoint: endpoint, http: http, tokens: provider) }, signIn: {})
+        env.creditsURL = { creditsURL }
+        env.openURL = openURL
         return PetHubWindow(env: env, autosaveName: nil, initial: section)
     }
 
