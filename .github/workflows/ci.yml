@@ -40,3 +40,16 @@ jobs:
           if strings -a build/NachoCombo.app/Contents/MacOS/NachoCombo | grep -E '/Users/|/home/'; then
             echo "build-machine path embedded in binary" >&2; exit 1
           fi
+      - name: Package dmg
+        env:
+          VERSION: 0.0.0-ci
+        run: scripts/package.sh
+      - name: Verify dmg
+        run: scripts/verify-dmg.sh dist/NachoCombo-0.0.0-ci-macos.dmg
+      # Only the dmg goes up, for looking at the Finder window on a real Mac; 1 day is enough.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nachocombo-dmg-ci
+          path: dist/NachoCombo-0.0.0-ci-macos.dmg
+          if-no-files-found: error
+          retention-days: 1
