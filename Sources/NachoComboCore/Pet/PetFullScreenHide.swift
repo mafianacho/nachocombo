@@ -5,7 +5,7 @@ import Foundation
 public struct PetFullScreenHide: Equatable {
     /// The hide conditions must hold this long before the pet goes away, and be gone this long before it returns.
     public static let hideDelay = 1.0
-    public static let showDelay = 1.5
+    public static let showDelay = 1.0
 
     public private(set) var hidden = false
     private var pendingSince: Double?

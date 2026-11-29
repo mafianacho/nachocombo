@@ -20,8 +20,8 @@ final class PetFullScreenHideTests: XCTestCase {
         h.update(fullScreen: true, playing: true, interacting: false, now: 0)
         XCTAssertTrue(h.update(fullScreen: true, playing: true, interacting: false, now: 1))
         XCTAssertTrue(h.update(fullScreen: true, playing: false, interacting: false, now: 5))
-        XCTAssertTrue(h.update(fullScreen: true, playing: false, interacting: false, now: 6.49))
-        XCTAssertFalse(h.update(fullScreen: true, playing: false, interacting: false, now: 6.5))
+        XCTAssertTrue(h.update(fullScreen: true, playing: false, interacting: false, now: 5.99))
+        XCTAssertFalse(h.update(fullScreen: true, playing: false, interacting: false, now: 6.0))
     }
 
     func testShortBlipsDoNotFlap() {
@@ -37,8 +37,8 @@ final class PetFullScreenHideTests: XCTestCase {
         XCTAssertTrue(h.update(fullScreen: true, playing: false, interacting: false, now: 102))
         XCTAssertTrue(h.update(fullScreen: true, playing: true, interacting: false, now: 103))
         XCTAssertTrue(h.update(fullScreen: true, playing: false, interacting: false, now: 103.9))  // timer restarted
-        XCTAssertTrue(h.update(fullScreen: true, playing: false, interacting: false, now: 105.3))
-        XCTAssertFalse(h.update(fullScreen: true, playing: false, interacting: false, now: 105.4))
+        XCTAssertTrue(h.update(fullScreen: true, playing: false, interacting: false, now: 104.8))
+        XCTAssertFalse(h.update(fullScreen: true, playing: false, interacting: false, now: 104.9))
     }
 
     func testInteractionShowsAtOnceAndBlocksHiding() {

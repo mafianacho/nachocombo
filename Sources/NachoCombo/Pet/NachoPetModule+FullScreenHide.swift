@@ -17,7 +17,7 @@ final class PetFullScreenHideState {
     var playing = false
     var lastAssertionRead = 0.0
     var lastScreen: NSScreen?
-    static let assertionEvery = 2.0
+    static let assertionEvery = 1.0
     static let tick = 0.5
 }
 
