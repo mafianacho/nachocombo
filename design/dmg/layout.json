@@ -1,0 +1,12 @@
+{
+  "$comment": "Layout contract of the dmg installer window. design/dmg/background.html (the picture) and scripts/dmg/settings.py (the Finder window written into .DS_Store) both read these numbers, so change them here only. Units: points (1 pt = 1 CSS px at 1x; the @2x picture is exactly twice as many pixels). Icon positions are icon centres inside the window content, origin top-left. window.titleBar is the title bar height that Finder adds on top of the content when the toolbar is hidden (measured on a real Mac: see design/dmg/README.md).",
+  "window": { "x": 200, "y": 120, "width": 660, "height": 400, "titleBar": 28 },
+  "iconSize": 128,
+  "textSize": 12,
+  "icons": {
+    "app": { "name": "NachoCombo.app", "x": 180, "y": 190 },
+    "applications": { "name": "Applications", "x": 480, "y": 190 }
+  },
+  "labelZone": { "top": 254, "bottom": 294, "halfWidth": 72 },
+  "labelLuminance": { "min": 0.10, "max": 0.30 }
+}

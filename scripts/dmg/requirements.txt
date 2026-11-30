@@ -1,0 +1,16 @@
+# Installed by scripts/package.sh into build/dmg-venv with
+#   pip install --require-hashes --only-binary=:all: --no-deps -r scripts/dmg/requirements.txt
+# Pure-Python wheels only, pinned by version and sha256 (from the PyPI JSON API: https://pypi.org/pypi/<name>/<version>/json,
+# the py3-none-any wheel). All three need Python 3.10 or newer (the macos-15 runner's python3 is 3.15; the macOS system
+# python3 is 3.9.6 and is refused by scripts/package.sh with a message).
+# Why dmgbuild 1.6.7 and not 1.6.5: 1.6.7 "displays background images correctly on macOS 26.2 (Tahoe)" (it stops writing
+# the pBBk bookmark into .DS_Store; dmgbuild CHANGELOG). Why not 2.x / ds_store 1.3.4 / mac_alias 2.2.4: they need Python
+# 3.11+ and 2.x also needs macOS 14+ (it replaces hdiutil, deprecated in macOS 27, with diskutil). Move to 2.x when the
+# runners' macOS drops hdiutil.
+# To update: change the version here, take the new sha256 from the API, run scripts/package.sh and scripts/verify-dmg.sh on a Mac.
+dmgbuild==1.6.7 \
+    --hash=sha256:37ee5771c377beb3203d9164aae8046ffed8531c06edf9227f5788b3c599b1bf
+ds_store==1.3.3 \
+    --hash=sha256:b92a371efbf1b4ccce2a04d1ed13fceacc4736c81ba09cf5aefb74c088160a35
+mac_alias==2.2.3 \
+    --hash=sha256:7362b521d2132ef92f606a37abfed5fcd849ceb2f28b6f9743e014b02af92f0d
